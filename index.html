@@ -49,9 +49,10 @@
   --nav-h:68px;
   --z-grain:60; --z-nav:120; --z-sticky:40;
   --easing:cubic-bezier(.2,.7,.2,1);
+  --spring:cubic-bezier(.32,.86,.28,1);  /* mobile house curve: fast out, long settle, no overshoot */
 }
 
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
 body{overflow-x:clip}
 html,body{margin:0;background:var(--base);color:var(--ink);
@@ -468,10 +469,67 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
 .mobmenu .btn{margin-top:28px;justify-content:center;padding:17px;border-bottom:1px solid var(--ink);
   font-family:"Space Mono",monospace;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--base)}
 
+/* ============ MOBILE-NATIVE LAYER ============ */
+/* touch press feedback — the only free feedback on a phone (no hover) */
+@media(hover:none){
+  .btn:active{transform:scale(.95)}
+  .work:active,.cap:active,.legend .cell:active{background:var(--base-2)}
+  .navlinks a:active,.mobmenu a:active,.foot-nav a:active,.cinfo a:active,.sec-head a:active{opacity:.55}
+  .menutoggle:active{transform:scale(.92)}
+  #mbar .btn:active{transform:scale(.96)}
+}
+
+/* hamburger morphs to an X when open */
+.menutoggle span{transition:transform .38s var(--spring),opacity .22s}
+.menutoggle.on span:nth-child(1){transform:translateY(5.6px) rotate(45deg)}
+.menutoggle.on span:nth-child(2){opacity:0}
+.menutoggle.on span:nth-child(3){transform:translateY(-5.6px) rotate(-45deg)}
+
+/* mobile menu: element-continuation entrance (items cascade in) */
+.mobmenu{transition:transform .55s var(--spring)}
+.mobmenu a{opacity:0;transform:translateY(28px);
+  transition:opacity .55s var(--spring),transform .55s var(--spring)}
+.mobmenu.open a{opacity:1;transform:none}
+.mobmenu.open a:nth-child(1){transition-delay:.14s}
+.mobmenu.open a:nth-child(2){transition-delay:.21s}
+.mobmenu.open a:nth-child(3){transition-delay:.28s}
+.mobmenu.open a:nth-child(4){transition-delay:.35s}
+.mobmenu.open a:nth-child(5){transition-delay:.44s}
+.mobmenu a .n{transition:color .3s}
+
+/* thumb-zone bottom CTA bar — rises after the first screen (morphology E) */
+#mbar{display:none}
+#mbar .btn{box-shadow:0 14px 34px -12px rgba(23,19,13,.55)}
+@media(max-width:768px){
+  #mbar{display:flex;gap:10px;position:fixed;left:14px;right:14px;z-index:95;
+    bottom:calc(env(safe-area-inset-bottom) + 14px);
+    transform:translateY(230%);transition:transform .55s var(--spring)}
+  #mbar.show{transform:none}
+  #mbar .btn{flex:1;justify-content:center;padding:17px 18px;font-size:12.5px}
+  #mbar .wa{flex:none;width:54px;padding:0;background:var(--red);border-color:var(--red)}
+  #mbar .wa svg{width:22px;height:22px}
+  /* springier, more pronounced reveals on mobile */
+  .rv{transform:translateY(30px);transition-timing-function:var(--spring)}
+  .sec{padding-block:clamp(66px,16vw,100px)}
+}
+
+/* hero declutter on phones — kill the stacked clutter, let it breathe */
+@media(max-width:560px){
+  .hero-coord{display:none}
+  .hero-id p{display:none}
+  .hero-id .lbl{margin-bottom:0}
+  .hero-grid{gap:26px;padding:34px 0 70px}
+  .hero-sub{gap:22px}
+  h1.display{font-size:clamp(3.4rem,17vw,5rem);line-height:.9}
+  .hero-cta{width:100%;gap:11px}
+  .hero-cta .btn{flex:1;justify-content:center}
+}
+
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
   .rv{opacity:1;transform:none}
+  #mbar{transition:none}
 }
 </style>
 </head>
@@ -531,6 +589,14 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
   <a href="#capabilities"><span class="n">03</span>Services</a>
   <a href="#tech"><span class="n">04</span>Stack</a>
   <a href="#contact" class="btn">Start a project <span class="ar">↗</span></a>
+</div>
+
+<!-- ============ MOBILE BOTTOM CTA BAR ============ -->
+<div id="mbar" aria-hidden="true">
+  <a href="#contact" class="btn">Book a call <span class="ar">↗</span></a>
+  <a href="https://wa.me/60129463323" target="_blank" rel="noopener" class="btn wa" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.38a9.9 9.9 0 0 0 4.74 1.2h.01c5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm0 18.1h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.81.83-3.02-.2-.31a8.2 8.2 0 1 1 15.26-4.35 8.2 8.2 0 0 1-8.3 8.2Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.16.25-.63.8-.78.96-.14.17-.28.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.42-.55-.42l-.47-.01c-.16 0-.43.06-.65.31-.22.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.26 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.11-.22-.17-.47-.29Z"/></svg>
+  </a>
 </div>
 
 <!-- ============ HERO ============ -->
@@ -808,10 +874,30 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
 
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  /* ---- mobile menu ---- */
+  /* ---- mobile menu (staggered entrance + scroll lock) ---- */
   var mt = document.getElementById('menuToggle'), mm = document.getElementById('mobMenu');
-  mt.addEventListener('click', function(){ mm.classList.toggle('open'); });
-  mm.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ mm.classList.remove('open'); }); });
+  function setMenu(open){
+    mm.classList.toggle('open', open); mt.classList.toggle('on', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  mt.addEventListener('click', function(){ setMenu(!mm.classList.contains('open')); });
+  mm.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+
+  /* ---- thumb-zone bottom CTA bar: rises after the first screen, hides over the contact form ---- */
+  var mbar = document.getElementById('mbar');
+  if(mbar){
+    var heroEl = document.querySelector('.hero'), contactEl = document.getElementById('contact');
+    var mbTick=false;
+    function mbUpd(){
+      mbTick=false;
+      var past = (window.scrollY||0) > heroEl.offsetHeight*0.6;
+      var cr = contactEl.getBoundingClientRect();
+      var contactNear = cr.top < innerHeight*0.9;
+      mbar.classList.toggle('show', past && !contactNear);
+    }
+    window.addEventListener('scroll', function(){ if(!mbTick){ mbTick=true; requestAnimationFrame(mbUpd); } }, {passive:true});
+    window.addEventListener('resize', mbUpd); mbUpd();
+  }
 
   /* ---- spec marquee (duplicated for seamless loop) ---- */
   var items = ['SMALL + MEDIUM BUSINESS','E-COMMERCE','BOOKING SYSTEMS','CONFIGURATORS','WHATSAPP ORDERS',
@@ -1079,13 +1165,13 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
     window.addEventListener('mousemove', onMove, {passive:true});
     document.querySelector('.hero').addEventListener('mouseleave', onLeave);
   } else {
-    // static composed frame for touch / reduced motion
-    mouse.active=true; mouse.x=W*0.5; mouse.y=H*0.52; mouse.tx=mouse.x; mouse.ty=mouse.y;
+    // touch / reduced motion: clean faint schematic grid only — no red frame, readout or pen
+    mouse.active=false; mouse.x=-9999; mouse.y=-9999; mouse.tx=-9999; mouse.ty=-9999;
   }
   render();
   var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz=setTimeout(function(){
     build();
-    if(!(FINE&&!RM)){ mouse.x=W*0.5; mouse.y=H*0.52; mouse.tx=mouse.x; mouse.ty=mouse.y; mouse.active=true; }
+    if(!(FINE&&!RM)){ mouse.active=false; mouse.x=-9999; mouse.y=-9999; mouse.tx=-9999; mouse.ty=-9999; }
     if(RM){ render(); }
   }, 180); });
 
