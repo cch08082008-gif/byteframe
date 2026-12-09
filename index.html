@@ -208,6 +208,41 @@ section{position:relative;z-index:3}
 .thumb .ph svg{opacity:.5}
 .thumb img{width:100%;height:100%;object-fit:cover;position:relative;z-index:1}
 
+/* ---------- project detail (page-like overlay) ---------- */
+.work{cursor:pointer}
+.detail{position:fixed;inset:0;z-index:150;background:var(--base);transform:translateX(101%);
+  transition:transform .5s var(--spring);display:flex;flex-direction:column;pointer-events:none;
+  background-image:linear-gradient(var(--line-3) 1px,transparent 1px),linear-gradient(90deg,var(--line-3) 1px,transparent 1px);
+  background-size:42px 42px;background-position:center}
+.detail.on{transform:none;pointer-events:auto}
+.detail-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  height:var(--nav-h);padding:0 clamp(18px,4vw,48px);border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--base) 86%,transparent);backdrop-filter:blur(10px)}
+.dback{display:inline-flex;align-items:center;gap:9px;background:none;border:0;color:var(--ink);
+  font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 2px}
+.dback .ar{transition:transform .25s var(--easing)}.dback:hover .ar{transform:translateX(-4px);color:var(--red)}
+.dmeta{font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
+.detail-scroll{flex:1;overflow-y:auto;overflow-x:clip}
+.detail-inner{width:min(860px,100% - 44px);margin:0 auto;padding:clamp(34px,6vw,70px) 0 110px}
+.dkind{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.dtitle{font-family:"Archivo Expanded","Archivo";font-weight:900;letter-spacing:-.03em;line-height:.95;
+  font-size:clamp(2.1rem,6vw,4rem);margin:10px 0 26px;overflow-wrap:anywhere}
+.dplate{aspect-ratio:16/10;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative;margin-bottom:30px}
+.dplate .dph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  color:var(--ink-3);background:repeating-linear-gradient(135deg,var(--line-3) 0 1px,transparent 1px 13px)}
+.ddesc{font-size:clamp(1rem,2.2vw,1.3rem);line-height:1.55;color:var(--ink);max-width:62ch;margin:0 0 34px}
+.dcols{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(24px,5vw,56px);margin-bottom:38px}
+.dincl .lbl,.dspec .k{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.dincl ul{list-style:none;margin:14px 0 0;padding:0}
+.dincl li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}
+.dincl li::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;background:var(--red);transform:rotate(45deg)}
+.dspec{border:1px solid var(--line);border-radius:5px;padding:6px 18px;align-self:start;background:var(--base-2)}
+.dspec .drow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.dspec .drow:last-child{border-bottom:0}
+.dspec .drow b{font-weight:700;font-size:14px}
+.dcta{padding:16px 26px}
+@media(max-width:720px){ .dcols{grid-template-columns:1fr;gap:28px} }
+
 /* ---------- manifesto ---------- */
 .manifesto{background:var(--ink);color:var(--base);position:relative;overflow:hidden}
 .manifesto::before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
@@ -286,6 +321,32 @@ html.js #spine{display:block;position:fixed;left:0;top:0;bottom:0;z-index:90;wid
 .legend .cell .ix{font-family:"Space Mono",monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em}
 .legend .cell .nm{font-family:"Archivo";font-weight:800;font-size:18px;letter-spacing:-.01em}
 .legend .cell .ro{font-family:"Space Mono",monospace;font-size:11px;color:var(--red);letter-spacing:.05em}
+
+/* ---------- process flow (plate 05) ---------- */
+.flow{position:relative;max-width:780px;margin-top:8px}
+.flow::before{content:"";position:absolute;left:22px;top:22px;height:calc(100% - 44px);width:2px;background:var(--line)}
+.flow .spine-fill{position:absolute;left:22px;top:22px;width:2px;height:calc(100% - 44px);background:var(--red);
+  transform:scaleY(0);transform-origin:top;transition:transform 1.4s var(--easing)}
+.flow.go .spine-fill{transform:scaleY(1)}
+.flow-steps{list-style:none;margin:0;padding:0}
+.step{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:24px;padding:14px 0 38px}
+.step:last-child{padding-bottom:0}
+.step .node{position:relative;z-index:2;width:46px;height:46px;border-radius:50%;background:var(--base);
+  border:2px solid var(--line);display:grid;place-items:center;transition:border-color .45s var(--easing),transform .45s var(--spring)}
+.step .node i{font-family:"Space Mono",monospace;font-size:12px;font-style:normal;color:var(--ink-3);transition:color .45s}
+.flow.go .step .node{border-color:var(--red)}
+.flow.go .step .node i{color:var(--red)}
+.flow.go .step:nth-child(1) .node{transition-delay:.15s}
+.flow.go .step:nth-child(2) .node{transition-delay:.38s}
+.flow.go .step:nth-child(3) .node{transition-delay:.62s}
+.flow.go .step:nth-child(4) .node{transition-delay:.85s}
+.flow.go .step:nth-child(5) .node{transition-delay:1.08s}
+.step .body{padding-top:4px;min-width:0}
+.step .s-k{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.step h3{font-family:"Archivo";font-weight:800;font-size:clamp(1.3rem,2.6vw,1.95rem);letter-spacing:-.02em;line-height:1.05;margin:5px 0 9px}
+.step p{color:var(--ink-2);font-size:14.5px;line-height:1.55;margin:0;max-width:54ch}
+.step .s-meta{display:inline-block;margin-top:13px;font-family:"Space Mono",monospace;font-size:10.5px;
+  letter-spacing:.12em;color:var(--ink-3);border:1px solid var(--line);border-radius:3px;padding:4px 10px}
 
 /* ---------- contact ---------- */
 .contact{background:var(--base-2);border-top:1px solid var(--line)}
@@ -474,10 +535,12 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
 /* touch press feedback — the only free feedback on a phone (no hover) */
 @media(hover:none){
   .btn:active{transform:scale(.95)}
-  .work:active,.cap:active,.legend .cell:active{background:var(--base-2)}
   .navlinks a:active,.mobmenu a:active,.foot-nav a:active,.cinfo a:active,.sec-head a:active{opacity:.55}
   .menutoggle:active{transform:scale(.92)}
   #mbar .btn:active{transform:scale(.96)}
+  /* 3D depth: cards sit in a perspective space so a press can tilt them */
+  .works,.legend,.flow-steps,.mani-stats,.caps{perspective:1000px}
+  .work,.legend .cell,.step,.mani-stats .st,.cap{transform-style:preserve-3d;will-change:transform}
 }
 
 /* hamburger morphs to an X when open */
@@ -495,7 +558,8 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
 .mobmenu.open a:nth-child(2){transition-delay:.21s}
 .mobmenu.open a:nth-child(3){transition-delay:.28s}
 .mobmenu.open a:nth-child(4){transition-delay:.35s}
-.mobmenu.open a:nth-child(5){transition-delay:.44s}
+.mobmenu.open a:nth-child(5){transition-delay:.42s}
+.mobmenu.open a:nth-child(6){transition-delay:.50s}
 .mobmenu a .n{transition:color .3s}
 
 /* thumb-zone bottom CTA bar — rises after the first screen (morphology E) */
@@ -578,6 +642,7 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
       <a href="#about">Studio</a>
       <a href="#capabilities">Services</a>
       <a href="#tech">Stack</a>
+      <a href="#process">Process</a>
     </nav>
     <a href="#contact" class="btn navbtn">Start a project <span class="ar">↗</span></a>
     <button class="menutoggle" id="menuToggle" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -589,6 +654,7 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
   <a href="#about"><span class="n">02</span>Studio</a>
   <a href="#capabilities"><span class="n">03</span>Services</a>
   <a href="#tech"><span class="n">04</span>Stack</a>
+  <a href="#process"><span class="n">05</span>Process</a>
   <a href="#contact" class="btn">Start a project <span class="ar">↗</span></a>
 </div>
 
@@ -803,11 +869,62 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
   </div>
 </section>
 
+<!-- ============ PROCESS ============ -->
+<section class="sec" id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="wm" aria-hidden="true">05</span>
+      <span class="plate rv">PLATE <b>05</b> / PROCESS</span>
+      <div>
+        <h2 class="rv">From brief<br>to live.</h2>
+        <p class="intro rv d1">A clear five-step build. You see progress at every stage and you own everything at the end.</p>
+      </div>
+    </div>
+
+    <div class="flow rv" id="flow">
+      <span class="spine-fill"></span>
+      <ol class="flow-steps">
+        <li class="step">
+          <span class="node"><i>01</i></span>
+          <div class="body"><span class="s-k">Brief</span><h3>Talk it through</h3>
+            <p>A free first call to pin down goals, scope and budget. No obligation, no jargon.</p>
+            <span class="s-meta">DAY 0</span></div>
+        </li>
+        <li class="step">
+          <span class="node"><i>02</i></span>
+          <div class="body"><span class="s-k">Blueprint</span><h3>Map the structure</h3>
+            <p>Wireframe the flow and layout before any pixels, so we agree on the skeleton first.</p>
+            <span class="s-meta">WEEK 1</span></div>
+        </li>
+        <li class="step">
+          <span class="node"><i>03</i></span>
+          <div class="body"><span class="s-k">Design</span><h3>Make it feel right</h3>
+            <p>A high-craft interface, iterated with you until the details and the rhythm land.</p>
+            <span class="s-meta">WEEK 1 – 2</span></div>
+        </li>
+        <li class="step">
+          <span class="node"><i>04</i></span>
+          <div class="body"><span class="s-k">Build</span><h3>Hand-built and fast</h3>
+            <p>Coded responsive, speed-optimized, wired to payments and automation, fully yours to own.</p>
+            <span class="s-meta">WEEK 2 – 3</span></div>
+        </li>
+        <li class="step">
+          <span class="node"><i>05</i></span>
+          <div class="body"><span class="s-k">Ship</span><h3>Launch and support</h3>
+            <p>Domain, SSL, SEO and go-live, then after-sales support and maintenance when you need it.</p>
+            <span class="s-meta">LIVE</span></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CONTACT ============ -->
 <section class="sec contact" id="contact">
   <div class="wrap">
     <div class="sec-head" style="margin-bottom:38px">
-      <span class="plate rv">PLATE <b>05</b> / CONTACT</span>
+      <span class="wm" aria-hidden="true">06</span>
+      <span class="plate rv">PLATE <b>06</b> / CONTACT</span>
       <div><p class="intro rv d1" style="margin-top:4px">Tell me what you are building. I reply within a day, and the first consultation is free.</p></div>
     </div>
 
@@ -867,6 +984,41 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
   </div>
 </footer>
 
+<!-- ============ PROJECT DETAIL (page-like overlay) ============ -->
+<div id="detail" class="detail" aria-hidden="true">
+  <div class="detail-top">
+    <button class="dback" id="dBack" aria-label="Back"><span class="ar">←</span> Back</button>
+    <span class="dmeta mono" id="dPlate">PROJECT / PLT-01</span>
+  </div>
+  <div class="detail-scroll">
+    <div class="detail-inner">
+      <span class="dkind mono" id="dKind"></span>
+      <h2 class="dtitle" id="dTitle"></h2>
+      <div class="dplate frame">
+        <span class="cm tl"></span><span class="cm tr"></span><span class="cm bl"></span><span class="cm br"></span>
+        <div class="dph">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 20V9"/></svg>
+          <span class="pn mono" id="dPn">PLT-01 / 2400×1500</span>
+        </div>
+      </div>
+      <p class="ddesc" id="dDesc"></p>
+      <div class="dcols">
+        <div class="dincl">
+          <span class="lbl">What's included</span>
+          <ul id="dIncl"></ul>
+        </div>
+        <div class="dspec">
+          <div class="drow"><span class="k">Type</span><b id="dType"></b></div>
+          <div class="drow"><span class="k">Timeline</span><b id="dTime"></b></div>
+          <div class="drow"><span class="k">Ownership</span><b>100% yours</b></div>
+          <div class="drow"><span class="k">Support</span><b>After-sales incl.</b></div>
+        </div>
+      </div>
+      <a href="#" class="btn dcta" id="dCta" target="_blank" rel="noopener">Start a project like this <span class="ar">↗</span></a>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   'use strict';
@@ -898,6 +1050,96 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
     }
     window.addEventListener('scroll', function(){ if(!mbTick){ mbTick=true; requestAnimationFrame(mbUpd); } }, {passive:true});
     window.addEventListener('resize', mbUpd); mbUpd();
+  }
+
+  /* ---- touch 3D depth: cards tilt toward the finger on press, spring back, release on scroll ---- */
+  if(matchMedia('(hover:none)').matches && !RM){
+    document.querySelectorAll('.work,.legend .cell,.step,.mani-stats .st,.cap').forEach(function(el){
+      var dX=0, dY=0, pressed=false;
+      el.addEventListener('pointerdown', function(e){
+        dX=e.clientX; dY=e.clientY; pressed=true;
+        var r=el.getBoundingClientRect();
+        var px=(e.clientX-r.left)/r.width-0.5, py=(e.clientY-r.top)/r.height-0.5;
+        el.style.transition='transform .18s var(--spring),box-shadow .18s ease';
+        el.style.transform='perspective(900px) rotateX('+(-py*6).toFixed(1)+'deg) rotateY('+(px*7).toFixed(1)+'deg) scale(.98)';
+        el.style.boxShadow='0 16px 38px -18px rgba(23,19,13,.45)';
+        el.style.zIndex='6';
+      }, {passive:true});
+      function rel(){ if(!pressed) return; pressed=false;
+        el.style.transition='transform .4s var(--spring),box-shadow .4s ease';
+        el.style.transform=''; el.style.boxShadow=''; el.style.zIndex=''; }
+      el.addEventListener('pointermove', function(e){
+        if(pressed && (Math.abs(e.clientX-dX)>10 || Math.abs(e.clientY-dY)>10)) rel();  // it's a scroll, not a press
+      }, {passive:true});
+      el.addEventListener('pointerup', rel, {passive:true});
+      el.addEventListener('pointercancel', rel, {passive:true});
+      el.addEventListener('pointerleave', rel, {passive:true});
+    });
+  }
+
+  /* ---- project detail: page-like overlays (no routing, feels like many pages) ---- */
+  var WORKS = [
+    {title:'Appointment Booking', kind:'Booking System', pn:'PLT-01', type:'Booking system', time:'1–2 weeks',
+     desc:'A booking page your customers actually use. They pick a slot, confirm, and get a reminder, with zero back-and-forth on WhatsApp or the phone. You see every appointment in one place.',
+     incl:['Calendar with real-time availability','Automatic email / WhatsApp confirmations','Reschedule & cancel links','One admin view of all bookings']},
+    {title:'Business Profile Site', kind:'Brand Website', pn:'PLT-02', type:'Brand website', time:'1–2 weeks',
+     desc:'A clean, fast site that tells your brand story, shows your products, and sends enquiries straight to your WhatsApp. Built to make a small business look established and easy to trust.',
+     incl:['Brand story & product sections','Direct WhatsApp enquiry buttons','Mobile-first responsive layout','Basic SEO & analytics setup']},
+    {title:'Online Product Listing', kind:'Product Catalogue', pn:'PLT-03', type:'E-commerce catalogue', time:'2–3 weeks',
+     desc:'A searchable catalogue with a cart, online payment and order automation, so customers can browse and buy on any screen, and orders land already organised.',
+     incl:['Product grid with search & filters','Cart & secure online payment','Automated order notifications','Stock & price management']},
+    {title:'Live Configurator', kind:'Custom Tool', pn:'PLT-04', type:'Custom configurator', time:'3–4 weeks',
+     desc:'An interactive builder, like a real-time jersey customiser, where buyers design, preview and price the product live before they order. Made to fit your exact product and options.',
+     incl:['Real-time visual preview','Custom options, colours & pricing','Mobile-friendly canvas','Order export with the full spec']},
+    {title:'Business Automation', kind:'Automation System', pn:'PLT-05', type:'Automation system', time:'2–3 weeks',
+     desc:'The busywork wired together. Orders, receipts and notifications flow between payment, email and Telegram on their own, so you spend time on the work, not the admin.',
+     incl:['Payment → receipt → notify flow','Billplz, Resend & Telegram wired up','Order records you can export','Alerts where you already look']},
+    {title:'Online Sales Page', kind:'E-commerce / Landing', pn:'PLT-06', type:'Sales / landing page', time:'1–2 weeks',
+     desc:'A focused page built to convert a single offer, with payment, event sign-up and registration flows, and a layout that guides the visitor straight to the action.',
+     incl:['Conversion-focused layout','Payment & registration flows','Event sign-up handling','Speed & SEO optimised']}
+  ];
+  var detail = document.getElementById('detail');
+  function openDetail(i){
+    var w = WORKS[i]; if(!w || !detail) return;
+    document.getElementById('dPlate').textContent = 'PROJECT / ' + w.pn;
+    document.getElementById('dKind').textContent = w.kind;
+    document.getElementById('dTitle').textContent = w.title;
+    document.getElementById('dPn').textContent = w.pn + ' / 2400×1500';
+    document.getElementById('dDesc').textContent = w.desc;
+    document.getElementById('dType').textContent = w.type;
+    document.getElementById('dTime').textContent = w.time;
+    document.getElementById('dIncl').innerHTML = w.incl.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+    document.getElementById('dCta').href = 'https://wa.me/60129463323?text=' +
+      encodeURIComponent('Hi Bouse, I’m interested in a ' + w.title + ' (' + w.kind + ') project.');
+    detail.classList.add('on'); detail.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    var sc = detail.querySelector('.detail-scroll'); if(sc) sc.scrollTop = 0;
+  }
+  function closeDetail(){
+    if(!detail) return;
+    detail.classList.remove('on'); detail.setAttribute('aria-hidden','true');
+    detail.style.transform=''; document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.work').forEach(function(w,i){ w.addEventListener('click', function(){ openDetail(i); }); });
+  var dBack = document.getElementById('dBack'); if(dBack) dBack.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
+  /* swipe-right-to-close (pointer events; only once proven horizontal) */
+  if(detail){
+    var dsx=0, dsy=0, ddrag=false, dactive=false;
+    detail.addEventListener('pointerdown', function(e){ dsx=e.clientX; dsy=e.clientY; ddrag=false; dactive=true; }, {passive:true});
+    detail.addEventListener('pointermove', function(e){
+      if(!dactive) return; var dx=e.clientX-dsx, dy=e.clientY-dsy;
+      if(!ddrag && Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)) ddrag=true;
+      if(ddrag){ detail.style.transition='none'; detail.style.transform='translateX('+Math.max(0,dx)+'px)'; }
+    }, {passive:true});
+    function dEnd(e){
+      if(!dactive) return; dactive=false; detail.style.transition='';
+      var dx=(e.clientX||dsx)-dsx;
+      if(ddrag && dx>96){ closeDetail(); } else { detail.style.transform=''; }
+      ddrag=false;
+    }
+    detail.addEventListener('pointerup', dEnd, {passive:true});
+    detail.addEventListener('pointercancel', function(){ dactive=false; ddrag=false; detail.style.transition=''; detail.style.transform=''; }, {passive:true});
   }
 
   /* ---- spec marquee (duplicated for seamless loop) ---- */
@@ -1044,6 +1286,15 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
     } else run();
   })();
 
+  /* ---- process flow: draw the spine + light the nodes on enter ---- */
+  (function(){
+    var flow=document.getElementById('flow'); if(!flow) return;
+    if('IntersectionObserver' in window){
+      var o=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ flow.classList.add('go'); o.disconnect(); } },{threshold:.3});
+      o.observe(flow);
+    } else flow.classList.add('go');
+  })();
+
   /* ---- scroll spine (continuity) ---- */
   (function(){
     var fill=document.getElementById('spineFill'), tick=document.getElementById('spineTick'), pct=document.getElementById('spinePct');
@@ -1181,7 +1432,7 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
         if(y < -30 || y > H + 30) return;              // only while the finger is over the hero
         clearTimeout(fadeT);
         mouse.tx = Math.max(0, Math.min(W, x)); mouse.ty = Math.max(0, Math.min(H, y)); mouse.active = true;
-        if(mouse.x < -9000){ mouse.x = mouse.tx; mouse.y = mouse.ty; }
+        mouse.x = mouse.tx; mouse.y = mouse.ty;        // 1:1 — fully follow the finger, no trail
         if(ret){ DOC.classList.add('touched'); ret.style.opacity = '1';
           ret.style.transform = 'translate3d(' + tp.clientX + 'px,' + (tp.clientY - 34) + 'px,0)'; }
       }
