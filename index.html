@@ -318,24 +318,23 @@ html.js #spine{display:block;position:fixed;left:0;top:0;bottom:0;z-index:90;wid
 
 /* services modal — element-continuation (title FLIPs from the card) */
 .svc-modal{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;
-  padding:24px;visibility:hidden;pointer-events:none;transition:visibility 0s linear .5s}
-.svc-modal.on{visibility:visible;pointer-events:auto;transition:visibility 0s}
+  padding:24px;visibility:hidden;pointer-events:none;opacity:1}
+.svc-modal.on{visibility:visible;pointer-events:auto}
+.svc-modal.closing{opacity:0;transition:opacity .3s ease}   /* uniform fade — no content/title overlap mess */
 .svc-scrim{position:absolute;inset:0;background:rgba(23,19,13,.5);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   opacity:0;transition:opacity .4s ease}   /* fixed blur, fade via opacity = smooth + cheap */
 .svc-modal.on .svc-scrim{opacity:1}
-.svc-modal.closing .svc-scrim{opacity:0;transition-duration:.42s}
-/* panel box fades via its OWN properties (not opacity) so the title child stays visible while it flies back */
 .svc-panel{position:relative;z-index:2;width:min(560px,100%);max-height:86vh;overflow:visible;
   display:flex;flex-direction:column;
   background:var(--base);border:1px solid var(--line);border-radius:16px;
   padding:clamp(24px,4vw,40px);box-shadow:0 44px 110px -34px rgba(23,19,13,.72);
-  transition:background-color .42s ease,box-shadow .42s ease,border-color .42s ease}
-.svc-modal:not(.on) .svc-panel,.svc-modal.closing .svc-panel{background-color:transparent;box-shadow:none;border-color:transparent}
+  transition:background-color .4s ease,box-shadow .4s ease,border-color .4s ease}
+.svc-modal:not(.on) .svc-panel{background-color:transparent;box-shadow:none;border-color:transparent}
 .svc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
 .svc-scroll::-webkit-scrollbar{display:none}
 .svc-fade{transition:opacity .35s ease}
-.svc-modal:not(.on) .svc-fade,.svc-modal.closing .svc-fade{opacity:0}
+.svc-modal:not(.on) .svc-fade{opacity:0}
 .svc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .svc-no{font-size:12px;letter-spacing:.14em;color:var(--red)}
 .svc-close{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--base);
@@ -1184,21 +1183,18 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
   function closeSvc(){
     if(!svcModal || !svcModal.classList.contains('on') || svcModal.classList.contains('closing')) return;
     var srcEl = svcSrc;
+    if(srcEl) srcEl.style.opacity = '';           // reveal the card title FIRST, underneath — no pop, no gap
+    svcModal.classList.add('closing');            // whole modal (scrim + panel + content + title) fades out together
     if(srcEl && !RM){
       var d = svcDelta(srcEl);
-      svcModal.classList.add('closing');          // fade scrim + panel box + content, keep the title visible
-      svcTitleEl.style.transition = 'transform .45s var(--spring)';
+      svcTitleEl.style.transition = 'transform .32s var(--spring)';
       svcTitleEl.style.transform = 'translate(' + d.dx.toFixed(1) + 'px,' + d.dy.toFixed(1) + 'px) scale(' + d.sc.toFixed(4) + ')';
-      setTimeout(function(){
-        if(srcEl) srcEl.style.opacity = '';       // reveal the card title exactly as the modal title lands on it
-        svcModal.classList.remove('on','closing'); svcModal.setAttribute('aria-hidden','true');
-        svcTitleEl.style.transition = 'none'; svcTitleEl.style.transform = 'none';
-        unlockScroll();
-      }, 450);
-    } else {
-      svcModal.classList.remove('on'); svcModal.setAttribute('aria-hidden','true');
-      if(srcEl) srcEl.style.opacity = ''; unlockScroll();
     }
+    setTimeout(function(){
+      svcModal.classList.remove('on','closing'); svcModal.setAttribute('aria-hidden','true');
+      svcTitleEl.style.transition = 'none'; svcTitleEl.style.transform = 'none';
+      unlockScroll();
+    }, 320);
   }
   document.querySelectorAll('.svc-item').forEach(function(c,i){ c.addEventListener('click', function(){ openSvc(i,c); }); });
   var svcCloseBtn = document.getElementById('svcClose'); if(svcCloseBtn) svcCloseBtn.addEventListener('click', closeSvc);
