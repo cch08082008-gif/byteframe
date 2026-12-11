@@ -318,9 +318,9 @@ html.js #spine{display:block;position:fixed;left:0;top:0;bottom:0;z-index:90;wid
 
 /* services modal — element-continuation (title FLIPs from the card) */
 .svc-modal{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;
-  padding:24px;visibility:hidden;pointer-events:none;opacity:1}
-.svc-modal.on{visibility:visible;pointer-events:auto}
-.svc-modal.closing{opacity:0;transition:opacity .3s ease}   /* uniform fade — no content/title overlap mess */
+  padding:24px;visibility:hidden;pointer-events:none;opacity:0}
+.svc-modal.on{visibility:visible;pointer-events:auto;opacity:1}
+.svc-modal.closing{opacity:0;transition:opacity .3s ease}   /* uniform fade — no content/title overlap mess; base opacity 0 so no end-flash */
 .svc-scrim{position:absolute;inset:0;background:rgba(23,19,13,.5);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   opacity:0;transition:opacity .4s ease}   /* fixed blur, fade via opacity = smooth + cheap */
@@ -338,8 +338,9 @@ html.js #spine{display:block;position:fixed;left:0;top:0;bottom:0;z-index:90;wid
 .svc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .svc-no{font-size:12px;letter-spacing:.14em;color:var(--red)}
 .svc-close{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--base);
-  font-size:15px;color:var(--ink);display:grid;place-items:center;transition:.2s var(--easing)}
-.svc-close:hover{background:var(--ink);color:var(--base);transform:rotate(90deg)}
+  font-size:15px;color:var(--ink);display:grid;place-items:center;transition:background .2s,color .2s,transform .2s var(--easing)}
+@media(hover:hover){ .svc-close:hover{background:var(--ink);color:var(--base);transform:rotate(90deg)} }
+.svc-close:active{transform:scale(.9)}
 .svc-title{transform-origin:top left;font-family:"Archivo Expanded","Archivo";font-weight:900;letter-spacing:-.025em;
   line-height:.98;font-size:clamp(1.8rem,5vw,2.9rem);margin:0 0 16px;overflow-wrap:anywhere}
 .svc-desc{font-size:clamp(1rem,2.4vw,1.18rem);line-height:1.55;color:var(--ink);margin:0 0 24px;max-width:46ch}
@@ -1150,21 +1151,27 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
      points:['Script & storyboard','Motion design & animation','Screen-capture compositing','Final render + revisions']}
   ];
   var svcModal = document.getElementById('svcModal'), svcTitleEl = document.getElementById('svcTitle'), svcSrc = null;
-  function svcDelta(srcEl){        // scale by FONT-SIZE ratio (block width is the container, not the text)
+  function svcDelta(srcEl){        // morph position + font-size + width so the TEXT visibly reflows (1 line <-> 2 lines)
     var t = svcTitleEl.getBoundingClientRect(), s = srcEl.getBoundingClientRect();
-    var sc = parseFloat(getComputedStyle(srcEl).fontSize) / parseFloat(getComputedStyle(svcTitleEl).fontSize);
-    return { dx:s.left - t.left, dy:s.top - t.top, sc:sc, ok:(t.width>0 && s.width>0) };
+    return { dx:s.left - t.left, dy:s.top - t.top,
+      cardFont:parseFloat(getComputedStyle(srcEl).fontSize),
+      modalFont:parseFloat(getComputedStyle(svcTitleEl).fontSize),
+      cardW:s.width, modalW:t.width, ok:(t.width>0 && s.width>0) };
   }
-  function svcFlipFrom(srcEl){     // start svcTitle at the card title, then release to its own place
+  function svcFlipFrom(srcEl){     // start exactly like the card (1 line), then grow + narrow so it reflows to 2 lines
     if(!srcEl || RM) return;
     svcTitleEl.style.transition = 'none';
-    svcTitleEl.style.transform = 'none';
+    svcTitleEl.style.transform = 'none'; svcTitleEl.style.width = ''; svcTitleEl.style.fontSize = '';
     var d = svcDelta(srcEl); if(!d.ok) return;
     srcEl.style.opacity = '0';
-    svcTitleEl.style.transform = 'translate(' + d.dx.toFixed(1) + 'px,' + d.dy.toFixed(1) + 'px) scale(' + d.sc.toFixed(4) + ')';
+    svcTitleEl.style.width = d.cardW.toFixed(1) + 'px';
+    svcTitleEl.style.fontSize = d.cardFont.toFixed(2) + 'px';
+    svcTitleEl.style.transform = 'translate(' + d.dx.toFixed(1) + 'px,' + d.dy.toFixed(1) + 'px)';
     requestAnimationFrame(function(){ requestAnimationFrame(function(){   // start painted, then release
-      svcTitleEl.style.transition = 'transform .55s var(--spring)';
+      svcTitleEl.style.transition = 'transform .55s var(--spring),width .55s var(--spring),font-size .55s var(--spring)';
       svcTitleEl.style.transform = 'none';
+      svcTitleEl.style.width = d.modalW.toFixed(1) + 'px';
+      svcTitleEl.style.fontSize = d.modalFont.toFixed(2) + 'px';
     }); });
   }
   function openSvc(i, card){
@@ -1187,12 +1194,15 @@ html.cursored input,html.cursored textarea,html.cursored select{cursor:none}
     svcModal.classList.add('closing');            // whole modal (scrim + panel + content + title) fades out together
     if(srcEl && !RM){
       var d = svcDelta(srcEl);
-      svcTitleEl.style.transition = 'transform .32s var(--spring)';
-      svcTitleEl.style.transform = 'translate(' + d.dx.toFixed(1) + 'px,' + d.dy.toFixed(1) + 'px) scale(' + d.sc.toFixed(4) + ')';
+      svcTitleEl.style.transition = 'transform .3s var(--spring),width .3s var(--spring),font-size .3s var(--spring)';
+      svcTitleEl.style.transform = 'translate(' + d.dx.toFixed(1) + 'px,' + d.dy.toFixed(1) + 'px)';
+      svcTitleEl.style.width = d.cardW.toFixed(1) + 'px';            // narrow back -> text reflows 2 lines -> 1 line
+      svcTitleEl.style.fontSize = d.cardFont.toFixed(2) + 'px';
     }
     setTimeout(function(){
       svcModal.classList.remove('on','closing'); svcModal.setAttribute('aria-hidden','true');
       svcTitleEl.style.transition = 'none'; svcTitleEl.style.transform = 'none';
+      svcTitleEl.style.width = ''; svcTitleEl.style.fontSize = '';
       unlockScroll();
     }, 320);
   }
